@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="'Courier New', 'Fira Code', monospace" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f46e5"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#16213e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)" rx="12"/>
+  
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="bold" letter-spacing="2">Universal Proxy Architecture</text>
+  
+  <!-- Subtitle -->
+  <text x="400" y="55" text-anchor="middle" fill="#94a3b8" font-size="12">OpenAI-Compatible Multi-Provider API Gateway</text>
+
+  <!-- Client layer -->
+  <rect x="60" y="80" width="680" height="45" rx="6" fill="#334155" stroke="#475569" stroke-width="1"/>
+  <text x="400" y="107" text-anchor="middle" fill="#e2e8f0" font-size="13">Any OpenAI SDK — curl, openai.js, litellm, openhands</text>
+
+  <!-- Arrow down -->
+  <line x1="400" y1="125" x2="400" y2="150" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Proxy box -->
+  <rect x="60" y="155" width="680" height="120" rx="8" fill="#1e293b" stroke="#4f46e5" stroke-width="2"/>
+  <text x="100" y="180" fill="#e2e8f0" font-size="14" font-weight="bold">Hono Server (universal-proxy)</text>
+  <text x="400" y="180" fill="#6366f1" font-size="12" text-anchor="end">POST /v1/chat/completions</text>
+
+  <!-- Router inside proxy -->
+  <rect x="80" y="195" width="300" height="35" rx="4" fill="#334155" stroke="#475569"/>
+  <text x="230" y="218" text-anchor="middle" fill="#e2e8f0" font-size="12">Router: prefix-match → provider</text>
+  
+  <!-- Auth inside proxy -->
+  <rect x="420" y="195" width="280" height="35" rx="4" fill="#334155" stroke="#475569"/>
+  <text x="560" y="218" text-anchor="middle" fill="#e2e8f0" font-size="12">Auth middleware (API key check)</text>
+
+  <!-- Response formatter -->
+  <rect x="80" y="240" width="620" height="25" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="390" y="258" text-anchor="middle" fill="#94a3b8" font-size="12">Streaming SSE —→ ReadableStream —→ tool_call extraction —→ Response</text>
+
+  <!-- Arrow to providers -->
+  <line x1="150" y1="275" x2="150" y2="310" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="275" x2="400" y2="310" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="650" y1="275" x2="650" y2="310" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Provider row 1 -->
+  <rect x="40" y="320" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="115" y="340" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">DeepSeek</text>
+  <text x="115" y="358" text-anchor="middle" fill="#94a3b8" font-size="11">chat.deepseek.com</text>
+
+  <rect x="210" y="320" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="285" y="340" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Qwen</text>
+  <text x="285" y="358" text-anchor="middle" fill="#94a3b8" font-size="11">chat.qwen.ai</text>
+
+  <rect x="380" y="320" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="455" y="340" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Claude.ai</text>
+  <text x="455" y="358" text-anchor="middle" fill="#94a3b8" font-size="11">claude.ai</text>
+
+  <rect x="550" y="320" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="625" y="340" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Z.ai / GLM</text>
+  <text x="625" y="358" text-anchor="middle" fill="#94a3b8" font-size="11">chat.z.ai</text>
+
+  <!-- Provider row 2 -->
+  <rect x="40" y="390" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="115" y="410" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Xiaomi Mimo</text>
+  <text x="115" y="428" text-anchor="middle" fill="#94a3b8" font-size="11">aistudio.xiaomimimo.com</text>
+
+  <rect x="210" y="390" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="285" y="410" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">OpenHands</text>
+  <text x="285" y="428" text-anchor="middle" fill="#94a3b8" font-size="11">app.all-hands.dev</text>
+
+  <rect x="380" y="390" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="455" y="410" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Z.ai API</text>
+  <text x="455" y="428" text-anchor="middle" fill="#94a3b8" font-size="11">api.z.ai</text>
+
+  <!-- Auth methods -->
+  <rect x="550" y="390" width="150" height="50" rx="6" fill="#1e293b" stroke="#6366f1"/>
+  <text x="625" y="410" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Playwright</text>
+  <text x="625" y="428" text-anchor="middle" fill="#94a3b8" font-size="11">browser auth</text>
+
+  <!-- Bottom: features -->
+  <rect x="40" y="465" width="720" height="60" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+  <text x="400" y="485" text-anchor="middle" fill="#10b981" font-size="12" font-weight="bold">✦ Key Features ✦</text>
+  <text x="400" y="505" text-anchor="middle" fill="#94a3b8" font-size="11">Streaming · Tool Calling · Auto Key Rotation · Docker/K8s · Systemd · Smart Bash→Tool Converter</text>
+
+  <!-- Bottom: stats -->
+  <rect x="40" y="540" width="720" height="40" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="100" y="565" fill="#e2e8f0" font-size="12">node_modules/</text>
+  <text x="300" y="565" fill="#e2e8f0" font-size="12">src/ (Typescript) x 16 files</text>
+  <text x="550" y="565" fill="#e2e8f0" font-size="12">Docker · Systemd · CLI</text>
+</svg>

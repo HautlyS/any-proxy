@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](tsconfig.json)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **Universal Proxy** is a lightweight, OpenAI-compatible API gateway that proxies requests to **multiple AI providers** through a single unified endpoint. It uses **Playwright** for browser-based authentication — no official API keys required for most providers — and translates native provider protocols into the standard OpenAI chat completions format.
 
@@ -24,6 +25,10 @@
 ---
 
 ## Architecture
+
+> **Visual architecture diagram:** [docs/architecture.svg](docs/architecture.svg) — an animated SVG showing the full request flow.
+>
+> Or see the text diagram below for a quick overview.
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
@@ -106,6 +111,29 @@ The router uses **prefix matching** — a model string like `deepseek-v4-flash` 
 litellm_proxy/deepseek-v4-flash   →  deepseek- prefix match
 openhands/claude-sonnet-4        →  openhands- prefix match
 ```
+
+## Quick Demo
+
+Try it in 60 seconds:
+
+```bash
+# Start the proxy (requires providers configured in .env)
+npm start
+
+# Test with any OpenAI SDK — just change the baseURL
+curl -X POST http://localhost:3000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek-v4-flash",
+    "messages": [{"role": "user", "content": "Hello!"}],
+    "stream": false
+  }'
+
+# List available models
+curl http://localhost:3000/v1/models | jq '.data[].id'
+```
+
+> 💡 **Pro tip:** Every provider has a different prefix — use `/v1/models` to discover them all.
 
 ---
 
@@ -430,6 +458,12 @@ This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for d
 - All provider teams for their amazing AI services
 
 ---
+
+<p align="center">
+  <a href="#"><img alt="Terminal Demo" src="https://img.shields.io/badge/▶-Live_Demo-blueviolet?style=for-the-badge"></a>
+  <a href="#quick-start"><img alt="Get Started" src="https://img.shields.io/badge/🚀-Get_Started-ff69b4?style=for-the-badge"></a>
+  <a href="#contributing--how-to-help"><img alt="Contribute" src="https://img.shields.io/badge/🤝-Contribute-4c51?style=for-the-badge"></a>
+</p>
 
 <p align="center">
   <sub>Built with ❤️ by the Any-Proxy team & contributors.</sub>
