@@ -1,0 +1,222 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  # ──────────────────────────────────────────────────────────
+  #  Build Go-based Mimo Proxy
+  # ──────────────────────────────────────────────────────────
+  build-mimo:
+    name: Build mimo-ai-proxy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mimo-ai-proxy
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: mimo-ai-proxy/go.sum
+
+      - name: Build Linux binary
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+            go build -ldflags="-s -w" -o mimoproxy-linux-amd64 main.go
+
+      - name: Build Windows binary
+        run: |
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+            go build -ldflags="-s -w" -o mimoproxy-windows-amd64.exe main.go
+
+      - name: Create .deb package
+        run: |
+          mkdir -p pkg-deb/DEBIAN pkg-deb/usr/bin pkg-deb/usr/share/mimoproxy/templates pkg-deb/lib/systemd/system
+          install -m 755 mimoproxy-linux-amd64 pkg-deb/usr/bin/mimoproxy
+          cp -r templates/* pkg-deb/usr/share/mimoproxy/templates/
+          cat > pkg-deb/DEBIAN/control << 'CONTROL'
+Package: mimoproxy
+Version: ${{ github.ref_name == 'main' && '1.0.0' || github.ref_name }}
+Section: net
+Priority: optional
+Architecture: amd64
+Maintainer: Any-Proxy Contributors
+Description: Xiaomi Mimo AI Proxy - OpenAI-compatible gateway
+ High-performance proxy for the Xiaomi Mimo AI ecosystem.
+ Translates Mimo AI to OpenAI-compatible API with session
+ management, load balancing, and live dashboard.
+CONTROL
+          cat > pkg-deb/DEBIAN/postinst << 'POSTINST'
+#!/bin/sh
+set -e
+case "$1" in
+  configure)
+    if [ -x /bin/systemctl ] || [ -x /usr/bin/systemctl ]; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+POSTINST
+          chmod 755 pkg-deb/DEBIAN/postinst
+          cat > pkg-deb/lib/systemd/system/mimoproxy.service << 'SERVICE'
+[Unit]
+Description=Mimo AI Proxy - OpenAI-compatible gateway
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=/usr/share/mimoproxy
+EnvironmentFile=-/etc/mimoproxy/.env
+ExecStart=/usr/bin/mimoproxy
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+[Install]
+WantedBy=multi-user.target
+SERVICE
+          dpkg-deb --build pkg-deb mimoproxy-amd64.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mimo-proxy
+          path: |
+            mimo-ai-proxy/mimoproxy-linux-amd64
+            mimo-ai-proxy/mimoproxy-windows-amd64.exe
+            mimo-ai-proxy/mimoproxy-amd64.deb
+
+  # ──────────────────────────────────────────────────────────
+  #  Build Node.js Proxies (deepsproxy, qwenproxy, universal)
+  # ──────────────────────────────────────────────────────────
+  build-node:
+    name: Build ${{ matrix.proxy }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        proxy:
+          - name: deepsproxy
+            entry: src/index.ts
+          - name: qwenproxy
+            entry: src/index.ts
+          - name: universal-proxy
+            entry: src/index.ts
+    defaults:
+      run:
+        working-directory: ${{ matrix.proxy.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci --omit=dev --no-audit --no-fund
+
+      - name: Create .deb package
+        run: |
+          DEB_NAME="${{ matrix.proxy.name }}"
+          mkdir -p pkg-deb/DEBIAN pkg-deb/usr/share/${DEB_NAME} pkg-deb/lib/systemd/system
+          cp -r ../deploy/${DEB_NAME}.service pkg-deb/lib/systemd/system/
+          cp -r . pkg-deb/usr/share/${DEB_NAME}/
+          rm -rf pkg-deb/usr/share/${DEB_NAME}/pkg-deb pkg-deb/usr/share/${DEB_NAME}/node_modules/.cache
+          cat > pkg-deb/DEBIAN/control << CONTROL
+Package: ${DEB_NAME}
+Version: ${{ github.ref_name == 'main' && '1.0.0' || github.ref_name }}
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: Any-Proxy Contributors
+Depends: nodejs (>= 20)
+Description: ${{ matrix.proxy.name }} - OpenAI-compatible proxy
+ Part of the Any-Proxy suite. Provides an OpenAI-compatible API
+ endpoint for ${{ matrix.proxy.name }}.
+CONTROL
+          cat > pkg-deb/DEBIAN/postinst << 'POSTINST'
+#!/bin/sh
+set -e
+case "$1" in
+  configure)
+    if [ -x /bin/systemctl ] || [ -x /usr/bin/systemctl ]; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+POSTINST
+          chmod 755 pkg-deb/DEBIAN/postinst
+          dpkg-deb --build pkg-deb ${DEB_NAME}-amd64.deb
+
+      - name: Build Windows executable with pkg
+        run: |
+          npx pkg ${{ matrix.proxy.entry }} \
+            --targets node20-win-x64 \
+            --output ${{ matrix.proxy.name }}-windows-x64.exe \
+            --compress GZip \
+            --public
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.proxy.name }}
+          path: |
+            ${{ matrix.proxy.name }}/${{ matrix.proxy.name }}-windows-x64.exe
+            ${{ matrix.proxy.name }}/${{ matrix.proxy.name }}-amd64.deb
+
+  # ──────────────────────────────────────────────────────────
+  #  Release (when tag is pushed)
+  # ──────────────────────────────────────────────────────────
+  release:
+    name: Create Release
+    needs: [build-mimo, build-node]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f \( -name "*.deb" -o -name "*.exe" -o -name "mimoproxy-linux-amd64" \) -exec cp {} release-assets/ \;
+          ls -lh release-assets/
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          body: |
+            ## Any-Proxy ${{ github.ref_name }}
+
+            ### Downloads
+            See assets below for `.deb` packages and Windows `.exe` binaries.
+
+            ### Setup
+            1. Download the `.deb` for your proxy:
+               ```
+               sudo dpkg -i mimoproxy-amd64.deb
+               sudo dpkg -i deepsproxy-amd64.deb
+               ```
+            2. Configure keys:
+               ```
+               sudo nano /etc/<proxy>/.env
+               ```
+            3. Start service:
+               ```
+               sudo systemctl enable --now <proxy>
+               ```
+          files: release-assets/*

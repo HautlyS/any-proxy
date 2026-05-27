@@ -1,0 +1,22 @@
+[Unit]
+Description=Universal Proxy - Multi-provider OpenAI-compatible API with auto-fallback
+Documentation=https://github.com/HautlyS/any-proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/any-proxy
+EnvironmentFile=/home/ubuntu/any-proxy/.env
+Environment=PATH=/home/ubuntu/.nvm/versions/node/v24.14.1/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/ubuntu/any-proxy/node_modules/.bin/tsx /home/ubuntu/any-proxy/src/proxy-ctl.ts serve
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=universal-proxy
+
+[Install]
+WantedBy=default.target

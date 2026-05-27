@@ -1,0 +1,22 @@
+[Unit]
+Description=DeepSeek Proxy - OpenAI-compatible API for chat.deepseek.com
+Documentation=https://github.com/pedrofariasx/deepsproxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/opt/any-proxy/deepsproxy
+EnvironmentFile=/opt/any-proxy/deepsproxy/.env
+ExecStart=/usr/bin/npm start
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=deepsproxy
+
+[Install]
+WantedBy=multi-user.target

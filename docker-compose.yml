@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  universal-proxy:
+    build: .
+    container_name: universal-proxy
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./deepseek_profile:/app/deepseek_profile
+      - ./qwen_profile:/app/qwen_profile
+      - ./zai_profile:/app/zai_profile
+    restart: unless-stopped

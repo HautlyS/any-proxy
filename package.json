@@ -1,0 +1,28 @@
+{
+  "name": "universal-proxy",
+  "version": "1.0.0",
+  "description": "Universal OpenAI-compatible proxy for DeepSeek, Qwen, Xiaomi Mimo, Claude.ai, and Z.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HautlyS/any-proxy"
+  },
+  "homepage": "https://github.com/HautlyS/any-proxy",
+  "keywords": ["openai", "proxy", "ai", "deepseek", "qwen", "playwright", "claude", "openhands", "llm", "litellm", "multi-provider", "universal", "gateway"],
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "login:zai": "tsx src/login-zai.ts"
+  },
+  "dependencies": {
+    "hono": "^4.7.0",
+    "@hono/node-server": "^1.13.0",
+    "playwright": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}

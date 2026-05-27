@@ -1,0 +1,53 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openhands/claude-sonnet-4",
+  "provider": {
+    "openhands": {
+      "api": "openai",
+      "options": {
+        "baseURL": "http://localhost:3000/v1"
+      },
+      "models": {
+        "minimax-m2.7": {
+          "id": "openhands-minimax-m2.7",
+          "limit": { "context": 128000, "output": 4096 },
+          "cost": { "input": 0, "output": 0 }
+        },
+        "claude-sonnet-4": {
+          "id": "openhands/claude-sonnet-4",
+          "limit": { "context": 200000, "output": 8192 },
+          "cost": { "input": 0, "output": 0 }
+        },
+        "claude-haiku-3.5": {
+          "id": "openhands/claude-haiku-3.5",
+          "limit": { "context": 200000, "output": 8192 },
+          "cost": { "input": 0, "output": 0 }
+        },
+        "claude-sonnet-4-thinking": {
+          "id": "openhands/claude-sonnet-4-thinking",
+          "limit": { "context": 200000, "output": 8192 },
+          "cost": { "input": 0, "output": 0 }
+        }
+      }
+    }
+  },
+  "disabled_providers": [
+    "anthropic", "openai", "google", "aws", "azure", "vertex",
+    "github", "mistral", "cohere", "deepseek", "together",
+    "fireworks", "groq", "watsonx", "xai", "openrouter"
+  ],
+  "permission": {
+    "edit": "allow",
+    "bash": "allow",
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "task": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "question": "allow",
+    "todowrite": "allow",
+    "external_directory": "allow"
+  }
+}

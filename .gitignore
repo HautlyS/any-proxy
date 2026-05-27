@@ -1,0 +1,50 @@
+# Environment files (contains API keys/secrets)
+.env
+.env.local
+.env.production
+# Specific .env files (not example)
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build artifacts
+dist/
+build/
+*.tar
+*.deb
+
+# Dependencies
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Profile data (browser sessions)
+deepsproxy/deepseek_profile/
+qwenproxy/qwen_profile/
+universal-proxy/deepseek_profile/
+universal-proxy/qwen_profile/
+universal-proxy/zai_profile/
+
+# SQLite data
+mimo-ai-proxy/data/
+
+# Systemd user service symlinks
+.config/systemd/
+
+# API key store (auto-rotation)
+keys.json
+run/
+
+# Session data
+*_profile/

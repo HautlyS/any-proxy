@@ -1,0 +1,22 @@
+[Unit]
+Description=Mimo AI Proxy - OpenAI-compatible gateway for Xiaomi Mimo
+Documentation=https://github.com/pedrofariasx/mimo-ai-proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/opt/any-proxy/mimo-ai-proxy
+EnvironmentFile=/opt/any-proxy/mimo-ai-proxy/.env
+ExecStart=/opt/any-proxy/mimo-ai-proxy/mimoproxy
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mimoproxy
+
+[Install]
+WantedBy=multi-user.target

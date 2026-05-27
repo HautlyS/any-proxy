@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve symlink to get real directory
+SCRIPT="$(readlink -f "$0")"
+DIR="$(cd "$(dirname "$SCRIPT")/.." && pwd)"
+exec npx tsx "$DIR/src/proxy-ctl.ts" "$@"
